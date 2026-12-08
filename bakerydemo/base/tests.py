@@ -196,7 +196,7 @@ class QueryCountTests(TestCase):
     # 경로: 상한. 첫 요청의 캐시 효과를 없애기 위해 한 번 호출(워밍업)한 뒤 두 번째 요청을 센다.
     CEILINGS = {
         '/': 54,
-        '/breads/': 60,
+        '/breads/': 27,
         '/blog/': 91,
         '/locations/': 27,
         '/search/?q=bread': 30,

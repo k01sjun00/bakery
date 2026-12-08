@@ -180,8 +180,9 @@ class BreadsIndexPage(Page):
     # Returns a queryset of BreadPage objects that are live, that are direct
     # descendants of this index page with most recent first
     def get_breads(self):
+        # 목록에서 항목마다 쓰는 이미지·원산지·종류를 한 번에 가져온다 (N+1 방지, 출력은 동일).
         return BreadPage.objects.live().descendant_of(
-            self).order_by('-first_published_at')
+            self).select_related('image', 'origin', 'bread_type').order_by('-first_published_at')
 
     # Allows child objects (e.g. BreadPage objects) to be accessible via the
     # template. We use this on the HomePage to display child items of featured
