@@ -1,0 +1,120 @@
+import shutil
+import tempfile
+
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+
+
+def get_page_model():
+    # 7단계에서 wagtail.core → wagtail 이름 변경이 일어나도 테스트가 그대로 동작하도록 한다.
+    try:
+        from wagtail.models import Page
+    except ImportError:
+        from wagtail.core.models import Page
+    return Page
+
+
+_MEDIA = tempfile.mkdtemp(prefix='bakerydemo-test-media-')
+
+PAGES = [
+    '/', '/about/', '/blog/', '/blog/bread-circuses/', '/breads/', '/breads/anadama-bread/',
+    '/contact-us/', '/gallery/', '/locations/', '/locations/london/',
+]
+
+
+@override_settings(MEDIA_ROOT=_MEDIA, ALLOWED_HOSTS=['*'])
+class SmokeTests(TestCase):
+    """초기 데이터를 올린 뒤 주요 화면이 오류 없이 렌더링되는지 확인한다 (ui-freeze 기준선)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('load_initial_data')
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(_MEDIA, ignore_errors=True)
+
+    def test_pages_render(self):
+        for path in PAGES:
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path, HTTP_HOST='localhost').status_code, 200)
+
+    def test_unknown_page_is_404(self):
+        self.assertEqual(self.client.get('/no-such-page/', HTTP_HOST='localhost').status_code, 404)
+
+    def test_search(self):
+        resp = self.client.get('/search/', {'q': 'bread'}, HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Search results')
+
+    def test_search_without_query(self):
+        resp = self.client.get('/search/', HTTP_HOST='localhost')
+        self.assertContains(resp, 'You didn’t search for anything!')
+
+    def test_search_escapes_query(self):
+        resp = self.client.get('/search/', {'q': '<script>x</script>'}, HTTP_HOST='localhost')
+        self.assertNotContains(resp, '<script>x</script>')
+
+    def test_api_pages(self):
+        resp = self.client.get('/api/v2/pages/', HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('items', resp.json())
+
+    def test_sitemap(self):
+        self.assertEqual(self.client.get('/sitemap.xml', HTTP_HOST='localhost').status_code, 200)
+
+    def test_admin_login(self):
+        self.assertEqual(self.client.get('/admin/login/', HTTP_HOST='localhost').status_code, 200)
+
+
+@override_settings(MEDIA_ROOT=_MEDIA, ALLOWED_HOSTS=['*'])
+class AdminTests(TestCase):
+    """관리자 화면 검증. 프레임워크 업그레이드(7단계)에서 가장 먼저 깨지는 영역이다."""
+
+    @classmethod
+    def setUpTestData(cls):
+        from django.contrib.auth import get_user_model
+        call_command('load_initial_data')
+        cls.admin = get_user_model().objects.create_superuser('verify-admin', 'a@example.com', 'pw-for-tests-123')
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def get(self, path):
+        return self.client.get(path, HTTP_HOST='localhost')
+
+    def test_dashboard_and_explorer(self):
+        for path in ['/admin/', '/admin/pages/', '/admin/pages/search/?q=bread']:
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path).status_code, 200)
+
+    def test_every_page_edit_view(self):
+        Page = get_page_model()
+        pages = Page.objects.filter(depth__gt=1)
+        self.assertGreater(pages.count(), 20)
+        for page in pages:
+            with self.subTest(page=page.url_path):
+                self.assertEqual(self.get('/admin/pages/%d/edit/' % page.id).status_code, 200)
+
+    def test_every_page_preview_free_listing(self):
+        Page = get_page_model()
+        for page in Page.objects.filter(depth=2):
+            with self.subTest(page=page.url_path):
+                self.assertEqual(self.get('/admin/pages/%d/' % page.id).status_code, 200)
+
+    def test_media_and_settings_screens(self):
+        paths = ['/admin/images/', '/admin/documents/', '/admin/snippets/', '/admin/users/',
+                 '/admin/sites/', '/admin/redirects/', '/admin/account/', '/admin/login/']
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertIn(self.get(path).status_code, (200, 302))
+
+    def test_modeladmin_menus(self):
+        for path in ['/admin/breads/breadingredient/', '/admin/breads/breadtype/',
+                     '/admin/breads/country/', '/admin/base/people/', '/admin/base/footertext/']:
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path).status_code, 200)
+
+    def test_django_admin(self):
+        self.assertEqual(self.get('/django-admin/').status_code, 200)
