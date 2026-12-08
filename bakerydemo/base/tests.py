@@ -195,6 +195,28 @@ class SettingsTests(TestCase):
         self.assertEqual(engine, 'django.db.backends.postgresql')
         self.assertEqual(self.production_value("s.DATABASES['default']['NAME']", env), 'app_db')
 
+    # 5단계: 유지하기로 한 S3·GCS·Elasticsearch 분기가 실제로 로드되는지 확인
+    def storage_class(self, env):
+        env = dict(env, DJANGO_SECRET_KEY='k', DJANGO_SETTINGS_MODULE='bakerydemo.settings.production')
+        expr = ("__import__('django.utils.module_loading', fromlist=['x'])"
+                ".import_string(s.DEFAULT_FILE_STORAGE).__name__")
+        return self.production_value(expr, env)
+
+    def test_s3_branch_loads(self):
+        # django-storages 1.14부터 S3Boto3Storage는 S3Storage의 별칭이다 (설정 경로는 그대로 유효).
+        self.assertIn(self.storage_class({'AWS_STORAGE_BUCKET_NAME': 'bucket'}), ('S3Storage', 'S3Boto3Storage'))
+
+    def test_gcs_branch_loads(self):
+        self.assertEqual(self.storage_class({'GS_BUCKET_NAME': 'bucket'}), 'GoogleCloudStorage')
+
+    def test_elasticsearch_branch_loads(self):
+        expr = "s.WAGTAILSEARCH_BACKENDS['default']['BACKEND']"
+        for extra in ({'AWS_ACCESS_KEY_ID': 'a', 'AWS_SECRET_ACCESS_KEY': 'b', 'AWS_REGION': 'eu-west-1'},
+                      {'AWS_REGION': 'eu-west-1'}):
+            with self.subTest(auth=sorted(extra)):
+                env = dict(extra, ELASTICSEARCH_ENDPOINT='search.example.test', DJANGO_SECRET_KEY='k')
+                self.assertEqual(self.production_value(expr, env), 'wagtail.search.backends.elasticsearch5')
+
 
 @override_settings(MEDIA_ROOT=_MEDIA, ALLOWED_HOSTS=['*'])
 class QueryCountTests(TestCase):
