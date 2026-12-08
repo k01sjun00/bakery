@@ -25,7 +25,8 @@ BASE_DIR = os.path.dirname(PROJECT_DIR)
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'insecure-dev-only-key-not-for-production')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# 안전한 기본값은 False 이다. dev.py가 True 로, production.py가 환경변수로 각각 지정한다.
+DEBUG = False
 
 ALLOWED_HOSTS = []
 

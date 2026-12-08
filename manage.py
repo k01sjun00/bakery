@@ -6,7 +6,9 @@ import dotenv
 
 
 if __name__ == "__main__":
-    dotenv.read_dotenv()
+    env_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
+    if os.path.exists(env_file):
+        dotenv.read_dotenv(env_file)
 
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "bakerydemo.settings.dev")
 

@@ -160,3 +160,30 @@ class SettingsTests(TestCase):
         mod = 'bakerydemo.settings.dev'
         self.assertTrue(self.settings_value(mod, 's.GOOGLE_MAP_API_KEY').startswith('AIzaSyD31'))
         self.assertEqual(self.settings_value(mod, 's.GOOGLE_MAP_API_KEY', {'GOOGLE_MAP_API_KEY': 'k'}), 'k')
+
+    def test_debug_defaults(self):
+        self.assertEqual(self.settings_value('bakerydemo.settings.base', 's.DEBUG'), 'False')
+        self.assertEqual(self.settings_value('bakerydemo.settings.dev', 's.DEBUG'), 'True')
+
+    def production_value(self, expr, env=None):
+        import importlib.util
+        for mod in ('dj_database_url', 'django_cache_url', 'whitenoise'):
+            if importlib.util.find_spec(mod) is None:
+                self.skipTest('운영 의존성(%s)이 설치되어 있지 않다' % mod)
+        return self.settings_value('bakerydemo.settings.production', expr, env)
+
+    def test_production_defaults_are_safe_and_unchanged(self):
+        self.assertEqual(self.production_value('s.DEBUG'), 'False')
+        self.assertEqual(self.production_value("'debug_toolbar' in s.INSTALLED_APPS"), 'False')
+        self.assertEqual(self.production_value('s.SESSION_COOKIE_SECURE'), 'False')
+        self.assertEqual(self.production_value('s.SECURE_HSTS_SECONDS'), '0')
+        self.assertEqual(self.production_value('s.BASE_URL'), 'http://localhost:8000')
+
+    def test_production_secure_options_follow_environment(self):
+        env = {'DJANGO_SECURE_SSL_REDIRECT': 'on', 'DJANGO_SECURE_HSTS_SECONDS': '3600',
+               'BASE_URL': 'https://example.test', 'DJANGO_SECRET_KEY': 'k'}
+        self.assertEqual(self.production_value('s.SESSION_COOKIE_SECURE', env), 'True')
+        self.assertEqual(self.production_value('s.CSRF_COOKIE_SECURE', env), 'True')
+        self.assertEqual(self.production_value('s.SECURE_HSTS_SECONDS', env), '3600')
+        self.assertEqual(self.production_value('s.BASE_URL', env), 'https://example.test')
+        self.assertEqual(self.production_value('s.SECRET_KEY', env), 'k')
