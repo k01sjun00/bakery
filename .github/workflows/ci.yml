@@ -75,7 +75,11 @@ jobs:
         run: |
           docker compose up -d --build
           timeout 300 sh -c 'until docker compose logs app 2>&1 | grep -q "spawned uWSGI http 1"; do sleep 5; done'
-          docker compose run --rm app /venv/bin/python manage.py load_initial_data
+
+      - name: Load initial data
+        run: |
+          set -o pipefail
+          docker compose run --rm app /venv/bin/python manage.py load_initial_data 2>&1 | tee /tmp/load.log
 
       - name: Smoke test pages
         run: |
@@ -89,3 +93,11 @@ jobs:
       - name: Logs
         if: always()
         run: docker compose logs --no-color | tail -200
+
+      - name: Failure details as annotations
+        # 작업 로그는 저장소 관리자만 받을 수 있어, 실패 원인을 annotation(공개 조회 가능)으로도 남긴다.
+        if: failure()
+        run: |
+          docker compose ps -a | sed 's/^/::warning title=compose ps::/' || true
+          tail -30 /tmp/load.log 2>/dev/null | sed 's/%/%25/g; s/^/::warning title=load_initial_data::/' || true
+          docker compose logs --no-color app 2>&1 | grep -v '^ *$' | tail -40 | sed 's/%/%25/g; s/^/::warning title=app log::/' || true
