@@ -2,7 +2,6 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
-import debug_toolbar
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.contrib.sitemaps.views import sitemap
@@ -21,8 +20,11 @@ urlpatterns = [
 
     path('sitemap.xml', sitemap),
     path('api/v2/', api_router.urls),
-    path('__debug__/', include(debug_toolbar.urls)),
 ]
+
+if 'debug_toolbar' in settings.INSTALLED_APPS:
+    import debug_toolbar
+    urlpatterns.append(path('__debug__/', include(debug_toolbar.urls)))
 
 
 if settings.DEBUG:

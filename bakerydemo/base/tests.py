@@ -118,3 +118,26 @@ class AdminTests(TestCase):
 
     def test_django_admin(self):
         self.assertEqual(self.get('/django-admin/').status_code, 200)
+
+
+class SettingsTests(TestCase):
+    """환경별 설정 분리(3단계) 검증. 설정 모듈을 별도 프로세스에서 읽어 환경변수 조합을 확인한다."""
+
+    def settings_value(self, module, expr, env=None):
+        import os
+        import subprocess
+        import sys
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent.parent
+        e = {k: v for k, v in os.environ.items() if not k.startswith('DJANGO_') and k != 'GOOGLE_MAP_API_KEY'}
+        e.update(env or {})
+        code = 'import %s as s; print(%s)' % (module, expr)
+        out = subprocess.run([sys.executable, '-W', 'ignore', '-c', code], cwd=root, env=e,
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr[-500:])
+        return out.stdout.strip().splitlines()[-1]
+
+    def test_debug_toolbar_only_in_dev(self):
+        expr = "'debug_toolbar' in s.INSTALLED_APPS"
+        self.assertEqual(self.settings_value('bakerydemo.settings.base', expr), 'False')
+        self.assertEqual(self.settings_value('bakerydemo.settings.dev', expr), 'True')
