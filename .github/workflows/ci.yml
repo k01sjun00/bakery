@@ -55,3 +55,37 @@ jobs:
 
       - name: Verify (screen unchanged, real web server, links)
         run: python scripts/verify.py --stage 1 --skip-tests
+
+  docker:
+    # 운영 이미지와 docker-compose 구성을 실제로 띄워 검증한다 (로컬에 Docker가 없어도 CI에서 확인).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t bakerydemo:ci .
+
+      - name: Image sanity (uWSGI, no local/secret files)
+        run: |
+          docker run --rm --entrypoint /venv/bin/uwsgi bakerydemo:ci --version
+          docker run --rm --entrypoint sh bakerydemo:ci -c \
+            'for f in .git .venv .env bakerydemodb; do test ! -e /code/$f || { echo "unexpected /code/$f"; exit 1; }; done; echo clean'
+
+      - name: Compose up (postgres + redis + app)
+        run: |
+          docker compose up -d --build
+          timeout 300 sh -c 'until docker compose logs app 2>&1 | grep -q "spawned uWSGI http 1"; do sleep 5; done'
+          docker compose run --rm app /venv/bin/python manage.py load_initial_data
+
+      - name: Smoke test pages
+        run: |
+          for p in / /breads/ /blog/ /locations/ /contact-us/ "/search/?q=bread" /admin/login/ /api/v2/pages/; do
+            curl -fsS -o /dev/null -w "%{http_code} $p\n" "http://localhost:8000$p"
+          done
+
+      - name: Crawl for broken links and images
+        run: wget -m -nv -P /tmp/crawl -X /admin,/django-admin,/documents http://localhost:8000/
+
+      - name: Logs
+        if: always()
+        run: docker compose logs --no-color | tail -200
