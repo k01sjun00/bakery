@@ -1,4 +1,5 @@
-FROM python:3.9-slim
+# Debian 릴리스를 태그에 고정한다(기본 태그가 trixie로 바뀌어 apt 패키지 이름이 달라졌다). 버전은 .python-version과 맞춘다.
+FROM python:3.10-slim-bookworm
 
 # Install packages needed to run your application (not build deps):
 # We need to recreate the /usr/share/man/man{1..8} directories first because
@@ -30,7 +31,7 @@ RUN set -ex \
         zlib1g-dev \
     " \
     && apt-get update && apt-get install -y --no-install-recommends $BUILD_DEPS \
-    && python3.9 -m venv /venv \
+    && python -m venv /venv \
     && /venv/bin/pip install -U pip \
     && /venv/bin/pip install --no-cache-dir -r /requirements/production.txt \
     && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false $BUILD_DEPS \

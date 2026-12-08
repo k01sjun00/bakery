@@ -115,7 +115,7 @@ You can run the Wagtail demo locally without setting up Vagrant or Docker and si
 
 #### Dependencies
 
-- Python 3.6, 3.7, 3.8 or 3.9
+- Python 3.10 (see `.python-version`)
 - [Virtualenv](https://virtualenv.pypa.io/en/stable/installation/)
 - [VirtualenvWrapper](https://virtualenvwrapper.readthedocs.io/en/latest/install.html) (optional)
 
@@ -131,7 +131,7 @@ Confirm that this is showing a compatible version of Python 3.x. If not, and you
 
     deactivate
     rmvirtualenv wagtailbakerydemo
-    mkvirtualenv wagtailbakerydemo --python=python3.9
+    mkvirtualenv wagtailbakerydemo --python=python3.10
     python --version
 
 Now we're ready to set up the bakery demo project itself:
