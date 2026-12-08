@@ -86,6 +86,7 @@ jobs:
 
       - name: Smoke test pages
         run: |
+          test "$(docker compose exec -T app id -u)" = 1000  # root가 아닌 사용자로 실행 중
           for p in / /breads/ /blog/ /locations/ /contact-us/ "/search/?q=bread" /admin/login/ /api/v2/pages/; do
             curl -fsS -o /dev/null -w "%{http_code} $p\n" "http://localhost:8000$p"
           done

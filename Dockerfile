@@ -51,7 +51,7 @@ ENV DJANGO_MIGRATE=off
 ENV UWSGI_WSGI_FILE=bakerydemo/wsgi.py
 
 # Base uWSGI configuration (you shouldn't need to change these):
-ENV UWSGI_VIRTUALENV=/venv UWSGI_HTTP=:8000 UWSGI_MASTER=1 UWSGI_HTTP_AUTO_CHUNKED=1 UWSGI_HTTP_KEEPALIVE=1 UWSGI_UID=1000 UWSGI_GID=2000 UWSGI_LAZY_APPS=1 UWSGI_WSGI_ENV_BEHAVIOR=holy
+ENV UWSGI_VIRTUALENV=/venv UWSGI_HTTP=:8000 UWSGI_MASTER=1 UWSGI_HTTP_AUTO_CHUNKED=1 UWSGI_HTTP_KEEPALIVE=1 UWSGI_LAZY_APPS=1 UWSGI_WSGI_ENV_BEHAVIOR=holy
 
 # Number of uWSGI workers and threads per worker (customize as needed):
 ENV UWSGI_WORKERS=2 UWSGI_THREADS=4
@@ -62,8 +62,13 @@ ENV UWSGI_STATIC_MAP="/media/=/code/bakerydemo/media/"
 # Call collectstatic with dummy environment variables:
 RUN DATABASE_URL=postgres://none REDIS_URL=none /venv/bin/python manage.py collectstatic --noinput
 
-# make sure static files are writable by uWSGI process
+# 앱은 root가 아닌 전용 사용자(uid 1000, gid 2000 — 기존 uWSGI UID/GID와 같음)로 실행한다.
+RUN groupadd --gid 2000 app && useradd --uid 1000 --gid 2000 --no-create-home --shell /usr/sbin/nologin app
+
+# make sure media files are writable by the app user
 RUN mkdir -p /code/bakerydemo/media/images && chown -R 1000:2000 /code/bakerydemo/media
+
+USER app
 
 # mark the destination for images as a volume
 VOLUME ["/code/bakerydemo/media/images/"]

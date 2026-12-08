@@ -101,6 +101,14 @@ Log into the admin with the credentials `admin / changeme`.
 
 **Important:** This `docker-compose.yml` is configured for local testing only, and is _not_ intended for production use.
 
+The app container runs as a non-root user (uid 1000, gid 2000). If you have a `media-root` volume created by an older
+version of this project (when commands ran as root), fix its ownership once:
+
+    docker-compose run --rm --user root app chown -R 1000:2000 /code/bakerydemo/media
+
+The image does not run database migrations on startup unless `DJANGO_MIGRATE=on` is set (the bundled
+`docker-compose.yml` sets it). In other deployments run `manage.py migrate` as a separate step.
+
 ### Debugging
 
 To tail the logs from the Docker containers in realtime, run:
