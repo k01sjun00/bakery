@@ -39,6 +39,11 @@ class BlogPeopleRelationship(Orderable, models.Model):
     ]
 
 
+def tag_url(parent_url, tag):
+    """블로그 태그 아카이브 URL (예: /blog/tags/yeast)."""
+    return '/' + '/'.join(s.strip('/') for s in [parent_url, 'tags', tag.slug])
+
+
 class BlogPageTag(TaggedItemBase):
     """
     This model allows us to create a many-to-many relationship between
@@ -108,6 +113,9 @@ class BlogPage(Page):
 
     @property
     def get_tags(self):
+        return self.tags_with_urls()
+
+    def tags_with_urls(self, parent_url=None):
         """
         Similar to the authors function above we're returning all the tags that
         are related to the blog post into a list we can access on the template.
@@ -115,11 +123,10 @@ class BlogPage(Page):
         """
         tags = self.tags.all()
         for tag in tags:
-            tag.url = '/' + '/'.join(s.strip('/') for s in [
-                self.get_parent().url,
-                'tags',
-                tag.slug
-            ])
+            if parent_url is None:
+                # 태그마다 부모 페이지를 다시 조회하지 않도록 한 번만 가져온다.
+                parent_url = self.get_parent().url
+            tag.url = tag_url(parent_url, tag)
         return tags
 
     # Specifies parent to BlogPage as being BlogIndexPages
@@ -169,8 +176,10 @@ class BlogIndexPage(RoutablePageMixin, Page):
     # https://docs.wagtail.org/en/stable/getting_started/tutorial.html#overriding-context
     def get_context(self, request):
         context = super(BlogIndexPage, self).get_context(request)
+        # 목록에서 글마다 쓰는 대표 이미지와 저자를 미리 가져온다 (N+1 방지, 출력은 동일).
         context['posts'] = BlogPage.objects.descendant_of(
-            self).live().order_by(
+            self).live().select_related('image').prefetch_related(
+            'blog_person_relationship__people').order_by(
             '-date_published')
         return context
 
@@ -211,9 +220,20 @@ class BlogIndexPage(RoutablePageMixin, Page):
 
     # Returns the list of Tags for all child posts of this BlogPage.
     def get_child_tags(self):
+        # 템플릿이 같은 요청에서 두 번 호출하므로 결과를 이 인스턴스에 보관한다.
+        if getattr(self, '_child_tags', None) is not None:
+            return self._child_tags
         tags = []
-        for post in self.get_posts():
-            # Not tags.append() because we don't want a list of lists
-            tags += post.get_tags
+        # 글의 부모는 항상 이 인덱스 페이지다(BlogIndexPage는 BlogPage만, BlogPage는 자식을 갖지 않는다).
+        # 그래서 태그 URL의 부모 경로를 글마다 조회하지 않고 한 번만 계산한다.
+        parent_url = self.url
+        # 글마다 태그를 조회하는 대신 연결 테이블을 한 번에 읽는다 (post.tags.all()과 같은 행).
+        tagged_items = BlogPageTag.objects.filter(
+            content_object__in=self.get_posts()).select_related('tag')
+        for item in tagged_items:
+            tag = item.tag
+            tag.url = tag_url(parent_url, tag)
+            tags.append(tag)
         tags = sorted(set(tags))
+        self._child_tags = tags
         return tags

@@ -197,8 +197,8 @@ class QueryCountTests(TestCase):
     CEILINGS = {
         '/': 54,
         '/breads/': 27,
-        '/blog/': 91,
-        '/locations/': 27,
+        '/blog/': 24,
+        '/locations/': 21,
         '/search/?q=bread': 30,
         '/contact-us/': 15,
     }
