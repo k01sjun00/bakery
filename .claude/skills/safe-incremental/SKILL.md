@@ -60,7 +60,7 @@ description: 현대화 수정은 단위 기능으로 쪼개 가장 안전한 것
 | Django | 4.0.10 | 5.2 이상 (Wagtail 8.1 요구 사항) | 7단계 |
 | Wagtail | 2.16.3 | 8.1 이상 | 7단계 (4.2 → 5.2 → 6.x → 7.x → 8.1 순) |
 | 화면 JS | jQuery 1.12.4, bootstrap.js 3.3.7, html5shiv, respond | 지원되는 JS로 교체하거나 제거. 모바일 메뉴(☰)가 jQuery·bootstrap.js 없이 동작 | 8단계 |
-| 아이콘 | FontAwesome 글꼴 | 미정 (사용자 결정 필요) | 결정 후 배정 |
+| 아이콘 | FontAwesome 글꼴 | 현재 방식 유지 (사용자 결정: 어느 쪽이든 상관없으니 유지) | 해당 없음(유지 확인만) |
 
 - Python 3.12는 Django 4.0과 Wagtail 2.16이 지원하지 않는다. 그래서 프레임워크를 먼저 올린 뒤 Python을 올린다.
 - 8단계는 `ui-freeze`의 화면 JS 교체 조건(보이는 결과와 메뉴 동작이 동일)을 따른다. 템플릿의 script 태그가 바뀌므로 8단계 검증은 HTML 스냅샷 대신 스크린샷 비교와 메뉴 동작 확인을 기준으로 한다.

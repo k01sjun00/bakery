@@ -22,7 +22,7 @@ TARGETS = {
     'jquery': 'jQuery 3.5 이상이거나 사용하지 않음',
     'bootstrapjs': 'Bootstrap 3 JS 제거 (모바일 메뉴가 jQuery·bootstrap.js에 기대지 않음)',
     'shims': 'IE8용 html5shiv·respond 제거',
-    'fontawesome': '목표 미정 (사용자 결정 필요: 글꼴 유지 / SVG 아이콘 등)',
+    'fontawesome': 'FontAwesome 글꼴 현재 방식 유지 (사용자 결정)',
 }
 
 
@@ -78,7 +78,7 @@ def judge(state):
         'jquery': state['jquery'] == '없음' or ge(state['jquery'], (3, 5)),
         'bootstrapjs': state['bootstrapjs'] == '없음' and 'jquery' not in html.lower(),
         'shims': state['shims'] == '없음',
-        'fontawesome': None,
+        'fontawesome': state['fontawesome'] != '사용 안 함',
     }
 
 
@@ -91,7 +91,7 @@ def main():
         mark = {True: '달성', False: '미달', None: '미정'}[result[key]]
         done += result[key] is True
         print('[%s] %-12s 현재: %-28s 목표: %s' % (mark, key, state[key], goal))
-    print('달성 %d/%d (미정 항목 제외 %d)' % (done, len(TARGETS), len(TARGETS) - 1))
+    print('달성 %d/%d' % (done, len(TARGETS)))
     return 0
 
 
