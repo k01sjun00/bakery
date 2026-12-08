@@ -17,17 +17,29 @@ jobs:
         with:
           python-version: '3.10'
           cache: pip
-          cache-dependency-path: requirements/base.txt
+          cache-dependency-path: |
+            requirements/base.txt
+            requirements/production.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip "setuptools<81"
           python -m pip install -r requirements/base.txt flake8
+          # 운영 설정 테스트가 skip되지 않도록 운영 의존성도 설치한다.
+          # 컴파일이 필요한 uwsgi·psycopg2는 런타임 서버/DB 드라이버라 설정 검증에는 필요 없어 제외한다.
+          grep -vE '^(-r|uwsgi|psycopg2)' requirements/production.txt > /tmp/production-light.txt
+          python -m pip install -r /tmp/production-light.txt
 
       - name: flake8
         run: flake8 --exclude .venv,migrations,__pycache__ .
 
       - name: Django system check
+        run: python manage.py check
+
+      - name: Production settings check
+        env:
+          DJANGO_SETTINGS_MODULE: bakerydemo.settings.production
+          DJANGO_SECRET_KEY: ci-only-secret-key
         run: python manage.py check
 
       - name: Migrations are up to date
