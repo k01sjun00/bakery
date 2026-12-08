@@ -172,8 +172,9 @@ STATIC_URL = '/static/'
 MEDIA_ROOT = os.path.join(PROJECT_DIR, 'media')
 MEDIA_URL = '/media/'
 
-# Override in local settings or replace with your own key. Please don't use our demo key in production!
-GOOGLE_MAP_API_KEY = 'AIzaSyD31CT9P9KxvNUJOwDq2kcFEIG8ADgaFgw'
+# GOOGLE_MAP_API_KEY 환경변수로 덮어쓴다. 운영에서는 데모 키를 쓰지 말고 자신의 키를 지정한다.
+# 기본값은 기존 화면(위치 페이지 지도)을 그대로 유지하기 위해 남겨 둔 데모 키이며, 폐기·교체는 사용자 결정 사항이다.
+GOOGLE_MAP_API_KEY = os.environ.get('GOOGLE_MAP_API_KEY', 'AIzaSyD31CT9P9KxvNUJOwDq2kcFEIG8ADgaFgw')
 
 # Use Elasticsearch as the search backend for extra performance and better search results
 WAGTAILSEARCH_BACKENDS = {

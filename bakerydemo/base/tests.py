@@ -155,3 +155,8 @@ class SettingsTests(TestCase):
         root = Path(__file__).resolve().parent.parent
         text = (root / 'settings' / 'base.py').read_text(encoding='utf-8')
         self.assertNotIn('c6u0-9c!7nil', text)
+
+    def test_maps_key_env_override_keeps_default(self):
+        mod = 'bakerydemo.settings.dev'
+        self.assertTrue(self.settings_value(mod, 's.GOOGLE_MAP_API_KEY').startswith('AIzaSyD31'))
+        self.assertEqual(self.settings_value(mod, 's.GOOGLE_MAP_API_KEY', {'GOOGLE_MAP_API_KEY': 'k'}), 'k')
