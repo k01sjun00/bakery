@@ -106,7 +106,9 @@ class LocationsIndexPage(Page):
     # object on templates. We use this on the homepage to show featured
     # sections of the site and their child pages
     def children(self):
-        return self.get_children().specific().live()
+        # subpage_types 로 자식은 LocationPage 만 올 수 있다. 그 모델로 직접 조회해 대표 이미지를 함께 가져온다
+        # (get_children().specific() 과 같은 페이지·같은 순서, N+1 방지).
+        return LocationPage.objects.child_of(self).live().select_related('image').order_by('path')
 
     # Overrides the context to list all child
     # items, that are live, by the date that they were published
