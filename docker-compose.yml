@@ -20,6 +20,7 @@ services:
       DJANGO_SECRET_KEY: changeme
       DATABASE_URL: postgres://app_user:changeme@db/app_db
       CACHE_URL: redis://redis
+      DJANGO_MIGRATE: "on"  # 로컬 데모는 기동 시 migrate (이미지 기본값은 off)
     build:
       context: .
       dockerfile: ./Dockerfile

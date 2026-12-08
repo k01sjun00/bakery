@@ -44,6 +44,8 @@ EXPOSE 8000
 
 # Add custom environment variables needed by Django or your settings file here:
 ENV DJANGO_SETTINGS_MODULE=bakerydemo.settings.production DJANGO_DEBUG=off
+# 시작할 때 migrate 할지 여부 (기본 off: 배포 절차에서 `manage.py migrate`를 따로 실행한다)
+ENV DJANGO_MIGRATE=off
 
 # Tell uWSGI where to find your wsgi file:
 ENV UWSGI_WSGI_FILE=bakerydemo/wsgi.py
