@@ -33,7 +33,8 @@ def search(request):
             location_result_ids = [p.page_ptr.id for p in location_results]
 
             page_ids = blog_page_ids + bread_page_ids + location_result_ids
-            search_results = Page.objects.live().filter(id__in=page_ids)
+            # 결과마다 하위 모델을 따로 조회하지 않도록 타입별로 한 번에 가져온다 (출력은 동일).
+            search_results = Page.objects.live().filter(id__in=page_ids).specific()
 
         query = Query.get(search_query)
 

@@ -199,7 +199,7 @@ class QueryCountTests(TestCase):
         '/breads/': 27,
         '/blog/': 24,
         '/locations/': 21,
-        '/search/?q=bread': 30,
+        '/search/?q=bread': 26,
         '/contact-us/': 15,
     }
 
