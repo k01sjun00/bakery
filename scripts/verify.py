@@ -203,6 +203,10 @@ def main():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    # 최종 목표 상태(정보 제공용, 통과 판정과 무관): 단계마다 개선 여부를 확인한다.
+    print()
+    print(run([PY, 'scripts/goal_status.py'], env)[1].strip())
+
     failed = [r for r in RESULTS if not r[1]]
     print('\n결과: %d/%d 통과' % (len(RESULTS) - len(failed), len(RESULTS)))
     return 1 if failed else 0
