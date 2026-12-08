@@ -14,6 +14,7 @@ from wagtail.admin.panels import (
 )
 from wagtail.fields import RichTextField, StreamField
 from wagtail.models import Collection, Page
+from wagtail.contrib.forms.forms import FormBuilder
 from wagtail.contrib.forms.models import AbstractEmailForm, AbstractFormField
 from wagtail.search import index
 from wagtail.snippets.models import register_snippet
@@ -340,7 +341,21 @@ class FormField(AbstractFormField):
     page = ParentalKey('FormPage', related_name='form_fields', on_delete=models.CASCADE)
 
 
+class ContactFormBuilder(FormBuilder):
+    """이메일 입력의 HTML을 업그레이드 전과 같게 유지한다.
+
+    Django 4.1.13부터 forms.EmailField의 기본 max_length가 320이라 <input>에
+    maxlength="320"이 붙는다. 예전처럼 길이 제한 없이 만든다(검증 동작도 예전과 같음).
+    """
+
+    def create_email_field(self, field, options):
+        options['max_length'] = None
+        return super().create_email_field(field, options)
+
+
 class FormPage(AbstractEmailForm):
+    form_builder = ContactFormBuilder
+
     image = models.ForeignKey(
         'wagtailimages.Image',
         null=True,
