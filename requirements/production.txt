@@ -1,7 +1,7 @@
 -r base.txt
 elasticsearch==5.5.3
 # Additional dependencies for Heroku, AWS, and Google Cloud deployment
-dj-database-url==0.4.1
+dj-database-url>=1.3,<2  # 0.4.1은 Django 3.0에서 제거된 postgresql_psycopg2 엔진을 반환해 운영 DB 연결이 실패했다
 uwsgi>=2.0.17,<2.1
 psycopg2>=2.7,<3.0
 whitenoise>=5.0,<5.1

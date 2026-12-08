@@ -188,6 +188,13 @@ class SettingsTests(TestCase):
         self.assertEqual(self.production_value('s.BASE_URL', env), 'https://example.test')
         self.assertEqual(self.production_value('s.SECRET_KEY', env), 'k')
 
+    # 5단계: dj-database-url 0.4.1 버그 수정 확인
+    def test_postgres_url_uses_existing_engine(self):
+        env = {'DATABASE_URL': 'postgres://u:p@db/app_db', 'DJANGO_SECRET_KEY': 'k'}
+        engine = self.production_value("s.DATABASES['default']['ENGINE']", env)
+        self.assertEqual(engine, 'django.db.backends.postgresql')
+        self.assertEqual(self.production_value("s.DATABASES['default']['NAME']", env), 'app_db')
+
 
 @override_settings(MEDIA_ROOT=_MEDIA, ALLOWED_HOSTS=['*'])
 class QueryCountTests(TestCase):
