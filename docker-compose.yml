@@ -1,5 +1,3 @@
-version: '2'
-
 services:
   db:
     environment:
@@ -26,9 +24,6 @@ services:
       dockerfile: ./Dockerfile
     volumes:
       - media-root:/code/bakerydemo/media
-    links:
-      - db:db
-      - redis:redis
     ports:
       - "8000:8000"
     depends_on:
