@@ -141,3 +141,17 @@ class SettingsTests(TestCase):
         expr = "'debug_toolbar' in s.INSTALLED_APPS"
         self.assertEqual(self.settings_value('bakerydemo.settings.base', expr), 'False')
         self.assertEqual(self.settings_value('bakerydemo.settings.dev', expr), 'True')
+
+    def test_secret_key_comes_from_environment(self):
+        old_leaked_key_prefix = 'c6u0-9c!7nil'
+        default = self.settings_value('bakerydemo.settings.dev', 's.SECRET_KEY')
+        self.assertNotIn(old_leaked_key_prefix, default)
+        self.assertEqual(
+            self.settings_value('bakerydemo.settings.dev', 's.SECRET_KEY', {'DJANGO_SECRET_KEY': 'from-env'}),
+            'from-env')
+
+    def test_no_leaked_secret_in_source(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        text = (root / 'settings' / 'base.py').read_text(encoding='utf-8')
+        self.assertNotIn('c6u0-9c!7nil', text)

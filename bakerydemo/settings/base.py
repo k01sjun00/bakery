@@ -20,7 +20,9 @@ BASE_DIR = os.path.dirname(PROJECT_DIR)
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'c6u0-9c!7nilj_ysatsda0(f@e_2mws2f!6m0n^o*4#*q#kzp)'
+# 운영에서는 반드시 DJANGO_SECRET_KEY 환경변수로 지정한다 (production.py가 별도로 처리한다).
+# 아래 기본값은 로컬 개발 전용이며 공개되어도 무방한 값이다.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'insecure-dev-only-key-not-for-production')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
