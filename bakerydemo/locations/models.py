@@ -114,7 +114,7 @@ class LocationsIndexPage(Page):
     def get_context(self, request):
         context = super(LocationsIndexPage, self).get_context(request)
         context['locations'] = LocationPage.objects.descendant_of(
-            self).live().order_by(
+            self).live().select_related('image').order_by(
             'title')
         return context
 
