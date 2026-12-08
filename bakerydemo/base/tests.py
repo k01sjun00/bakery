@@ -187,3 +187,36 @@ class SettingsTests(TestCase):
         self.assertEqual(self.production_value('s.SECURE_HSTS_SECONDS', env), '3600')
         self.assertEqual(self.production_value('s.BASE_URL', env), 'https://example.test')
         self.assertEqual(self.production_value('s.SECRET_KEY', env), 'k')
+
+
+@override_settings(MEDIA_ROOT=_MEDIA, ALLOWED_HOSTS=['*'])
+class QueryCountTests(TestCase):
+    """페이지별 DB 쿼리 수 상한 (4단계). 최적화 전 값을 기준으로 고정하고, 개선하면 상한을 낮춘다."""
+
+    # 경로: 상한. 첫 요청의 캐시 효과를 없애기 위해 한 번 호출(워밍업)한 뒤 두 번째 요청을 센다.
+    CEILINGS = {
+        '/': 54,
+        '/breads/': 60,
+        '/blog/': 91,
+        '/locations/': 27,
+        '/search/?q=bread': 30,
+        '/contact-us/': 15,
+    }
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('load_initial_data')
+
+    def count(self, path):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        self.client.get(path, HTTP_HOST='localhost')
+        with CaptureQueriesContext(connection) as ctx:
+            resp = self.client.get(path, HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        return len(ctx)
+
+    def test_query_counts_within_ceiling(self):
+        for path, ceiling in self.CEILINGS.items():
+            with self.subTest(path=path):
+                self.assertLessEqual(self.count(path), ceiling)
