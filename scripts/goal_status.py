@@ -58,9 +58,9 @@ def read_state():
     shims = [n for n in ('html5shiv.min.js', 'respond.min.js') if (STATIC_JS / n).exists()]
     state['shims'] = ', '.join(shims) if shims else '없음'
 
-    fa = ROOT / 'requirements' / 'base.txt'
-    uses = 'wagtailfontawesome' in fa.read_text(encoding='utf-8') if fa.exists() else False
-    state['fontawesome'] = 'wagtailfontawesome 글꼴 사용' if uses else '사용 안 함'
+    # 7단계에서 패키지를 로컬 앱(bakerydemo/fontawesome)으로 옮겼다. 같은 정적 경로의 CSS가 있으면 유지된 것이다.
+    fa = ROOT / 'bakerydemo' / 'fontawesome' / 'static' / 'wagtailfontawesome' / 'css' / 'fontawesome.css'
+    state['fontawesome'] = 'FontAwesome 글꼴 사용(로컬 앱)' if fa.exists() else '사용 안 함'
     return state
 
 

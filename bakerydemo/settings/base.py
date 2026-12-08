@@ -65,7 +65,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'modelcluster',
     'taggit',
-    'wagtailfontawesome',
+    'bakerydemo.fontawesome',  # wagtailfontawesome 패키지를 대체(같은 태그·정적 경로)
 
     'django.contrib.admin',
     'django.contrib.auth',
