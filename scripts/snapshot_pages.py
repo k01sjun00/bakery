@@ -21,6 +21,10 @@ SKIP = ('/static/', '/media/', '/admin/', '/django-admin/', '/documents/', '/__d
 
 def normalize(html):
     html = re.sub(r'name="csrfmiddlewaretoken" value="[^"]+"', 'name="csrfmiddlewaretoken" value="X"', html)
+    # 같은 이름의 렌디션 파일이 이미 있으면 Django가 무작위 7자 접미사를 붙인다 (화면 내용은 동일)
+    rendition = (r'(\.(?:fill|width|height|max|min|scale|original)[^"\'\s/.]*)'
+                 r'_[A-Za-z0-9]{7}(\.(?:jpe?g|png|gif|webp|svg))')
+    html = re.sub(rendition, r'\1\2', html)
     html = re.sub(r'\r\n', '\n', html)
     return re.sub(r'[ \t]+\n', '\n', html)
 

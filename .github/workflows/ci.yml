@@ -35,3 +35,11 @@ jobs:
 
       - name: Tests
         run: python manage.py test
+
+      - name: Build demo database (migrate + initial data)
+        run: |
+          python manage.py migrate --noinput
+          python manage.py load_initial_data
+
+      - name: Verify (screen unchanged, real web server, links)
+        run: python scripts/verify.py --stage 1 --skip-tests

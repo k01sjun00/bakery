@@ -180,7 +180,7 @@ def main():
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', type=int, choices=[1, 7], required=True)
-    ap.add_argument('--baseline', default=str(ROOT.parent / '.snapshots' / 'baseline'))
+    ap.add_argument('--baseline', default=str(ROOT / 'scripts' / 'baseline'))
     ap.add_argument('--skip-tests', action='store_true', help='단위 테스트 생략(디버깅용, 완료 판정 불가)')
     args = ap.parse_args()
     baseline = Path(args.baseline)
