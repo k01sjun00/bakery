@@ -6,11 +6,7 @@ from django.test import TestCase, override_settings
 
 
 def get_page_model():
-    # 7단계에서 wagtail.core → wagtail 이름 변경이 일어나도 테스트가 그대로 동작하도록 한다.
-    try:
-        from wagtail.models import Page
-    except ImportError:
-        from wagtail.core.models import Page
+    from wagtail.models import Page
     return Page
 
 

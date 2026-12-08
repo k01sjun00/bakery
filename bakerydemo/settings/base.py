@@ -60,7 +60,7 @@ INSTALLED_APPS = [
     'wagtail.contrib.modeladmin',
     'wagtail.contrib.routable_page',
     'wagtail.contrib.simple_translation',
-    'wagtail.core',
+    'wagtail',
 
     'rest_framework',
     'modelcluster',
@@ -187,6 +187,9 @@ WAGTAILSEARCH_BACKENDS = {
 
 # Wagtail settings
 WAGTAIL_SITE_NAME = "bakerydemo"
+
+# 알림 메일 안의 관리자 링크 주소 (Wagtail 3.0+, 예전 BASE_URL 대체)
+WAGTAILADMIN_BASE_URL = os.environ.get('BASE_URL', 'http://localhost:8000')
 
 WAGTAIL_I18N_ENABLED = True
 
